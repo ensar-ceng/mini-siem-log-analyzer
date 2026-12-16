@@ -1,0 +1,20 @@
+[
+    {
+        "ip": "10.0.0.8",
+        "rule": "Brute Force Detection",
+        "severity": "HIGH",
+        "failed_attempts": 5,
+        "window_seconds": 60,
+        "start_time": "2026-04-15 14:31:10",
+        "end_time": "2026-04-15 14:31:59"
+    },
+    {
+        "ip": "192.168.1.10",
+        "rule": "Brute Force Detection",
+        "severity": "MEDIUM",
+        "failed_attempts": 4,
+        "window_seconds": 60,
+        "start_time": "2026-04-15 14:20:01",
+        "end_time": "2026-04-15 14:20:55"
+    }
+]
