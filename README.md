@@ -27,7 +27,7 @@ The project was built as a learning project to practice log parsing, event corre
 
 The analyzer groups failed login attempts by IP address.
 
-For each IP address, it checks whether multiple failed login attempts occurred inside a 60-second window.
+For each IP address, a sliding window finds the busiest 60-second period (window and thresholds are configurable), so the alert always reports the peak attack rate rather than the first window that crossed the threshold.
 
 Current detection rule:
 
@@ -110,7 +110,7 @@ Example:
 
 ### Requirements
 
-- Python 3
+- Python 3.10+
 
 No third-party packages are required.
 
@@ -120,23 +120,29 @@ No third-party packages are required.
 python analyzer.py -f sample_logs.txt
 ```
 
-You can specify a custom JSON output file:
+Custom output file and a wider window for slow attacks:
 
 ```bash
-python analyzer.py -f sample_logs.txt -o report.json
+python analyzer.py -f sample_logs.txt -o report.json -w 600
 ```
 
 ### Arguments
 
 ```text
--f, --file      Log file to analyze
--o, --output    JSON output file
+-f, --file        Log file to analyze (required)
+-o, --output      JSON output file (default: alerts.json)
+-w, --window      Time window in seconds (default: 60)
+-t, --threshold   Failed logins for a MEDIUM alert (default: 3)
+--high            Failed logins for a HIGH alert (default: 5)
 ```
 
-Default output:
+Malformed lines are skipped and counted instead of stopping the analysis.
 
-```text
-alerts.json
+### Tests
+
+```bash
+pip install pytest
+python -m pytest
 ```
 
 ---
@@ -183,8 +189,6 @@ The current version is intentionally simple.
 
 - Supports one predefined log format
 - Detects only failed-login patterns
-- Uses a fixed 60-second time window
-- Uses fixed detection thresholds
 - Does not perform real-time monitoring
 - Does not currently parse common production log formats such as Syslog, Windows Event Logs, or web server logs
 
@@ -194,13 +198,10 @@ The current version is intentionally simple.
 
 Possible future versions may include:
 
-- Configurable detection thresholds
-- Configurable time windows
 - Multiple detection rules
 - HTTP 404/request-spam detection
 - Username-based login analysis
 - Additional severity levels
-- Improved malformed-log handling
 - Regex-based log parsing
 - Support for multiple log formats
 - Real-time log monitoring
@@ -212,7 +213,7 @@ Possible future versions may include:
 
 ## Version
 
-**Current Version:** `v1.0`
+**Current Version:** `v1.1` (sliding-window peak detection, configurable thresholds, malformed-line handling, tests and CI)
 
 The core failed-login detection engine is complete.
 
